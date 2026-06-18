@@ -1,0 +1,710 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>我的河內粉嫩小旅行 ✈️</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Zen+Maru+Gothic:wght@400;500;700&display=swap" rel="stylesheet">
+    
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        pastel: {
+                            pink: '#FFE5EC',
+                            darkPink: '#FFB3C6',
+                            blue: '#E0F4FF',
+                            yellow: '#FFF3C7',
+                            green: '#D4E2D4',
+                            text: '#5D4037' // 深可可色，比純黑更可愛且易讀
+                        }
+                    },
+                    fontFamily: {
+                        sans: ['"Zen Maru Gothic"', 'sans-serif'],
+                    },
+                    boxShadow: {
+                        'cute': '0 4px 0px 0px rgba(255, 179, 198, 1)',
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        body { background-color: #FFF9FA; color: #5D4037; padding-bottom: 80px; }
+        .tab-content { display: none; animation: fadeIn 0.3s ease-in-out; }
+        .tab-content.active { display: block; }
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+        /* 隱藏滾動條但保留功能 */
+        ::-webkit-scrollbar { width: 0px; background: transparent; }
+        .cute-border { border: 3px solid #FFB3C6; border-radius: 1.5rem; }
+        .nav-item.active { color: #FF758F; transform: translateY(-5px); font-weight: bold; }
+        .nav-item { transition: all 0.2s; }
+        /* 確保地圖不會覆蓋到導覽列 */
+        .leaflet-container { z-index: 10 !important; }
+    </style>
+</head>
+<body class="antialiased">
+
+    <header class="bg-pastel-pink p-4 sticky top-0 z-50 shadow-sm rounded-b-3xl border-b-4 border-pastel-darkPink">
+        <h1 class="text-2xl font-bold text-center text-pastel-text">🐰 河內療癒小旅行 🇻🇳</h1>
+    </header>
+
+    <main class="p-4 max-w-md mx-auto">
+
+        <section id="plan" class="tab-content active">
+            <div class="bg-pastel-blue p-4 cute-border shadow-cute mb-6">
+                <h2 class="font-bold text-lg mb-2"><i class="fa-solid fa-plane-departure text-blue-400"></i> 航班資訊</h2>
+                <div class="text-sm space-y-1 mb-3">
+                    <p><strong>去程 (6/19)：</strong>星宇 JX715 (08:00 TPE ➔ 10:10 HAN)</p>
+                    <p><strong>回程 (6/21)：</strong>華航 CI794 (17:50 HAN ➔ 21:45 TPE)</p>
+                </div>
+                <hr class="border-blue-200 my-2">
+                <h2 class="font-bold text-lg mb-2"><i class="fa-solid fa-bed text-blue-400"></i> 住宿資訊</h2>
+                <div class="text-sm">
+                    <p class="font-bold">Evelyn Indochine Chic in Central Hanoi</p>
+                    <p class="text-xs text-gray-600 mt-1">No. 16, Alley 26, Hàng Bài Street, Quan Hoan Kiem, Hanoi</p>
+                    <a href="https://www.google.com/maps/search/?api=1&query=Evelyn+Indochine+Chic+in+Central+Hanoi" target="_blank" class="inline-block mt-2 bg-white px-3 py-1 rounded-full text-xs border border-blue-300 shadow-sm"><i class="fa-solid fa-map-location-dot"></i> 開啟地圖</a>
+                </div>
+            </div>
+
+            <h3 class="bg-pastel-yellow inline-block px-4 py-1 rounded-full font-bold mb-4 border-2 border-yellow-300">📅 DAY 1：6/19 (五)</h3>
+            <div class="pl-4 border-l-4 border-pastel-darkPink space-y-4 mb-8">
+                
+                <div class="relative">
+                    <div class="absolute -left-[27px] bg-pastel-pink w-4 h-4 rounded-full border-2 border-pastel-darkPink"></div>
+                    <div class="bg-white p-3 rounded-2xl shadow-sm border border-pink-100">
+                        <span class="font-bold text-pink-500">05:00</span> 司法官學院出發 (Taxi ~$1250)
+                    </div>
+                </div>
+
+                <div class="relative">
+                    <div class="absolute -left-[27px] bg-red-400 w-4 h-4 rounded-full border-2 border-red-600 animate-pulse"></div>
+                    <div class="bg-red-50 p-3 rounded-2xl shadow-sm border border-red-200">
+                        <span class="font-bold text-red-600">08:00</span> 搭機 JX715 ✈️ <br>
+                        <span class="text-xs text-gray-500">耗時：3 hr 10 min | 抵達：10:10 河內內排機場</span>
+                    </div>
+                </div>
+
+                <div class="relative">
+                    <div class="absolute -left-[27px] bg-pastel-pink w-4 h-4 rounded-full border-2 border-pastel-darkPink"></div>
+                    <div class="bg-white p-3 rounded-2xl shadow-sm border border-pink-100">
+                        <span class="font-bold text-pink-500">11:00</span> 抵達住宿 (機場接送 45-60min)
+                    </div>
+                </div>
+
+                <div class="relative">
+                    <div class="absolute -left-[27px] bg-pastel-pink w-4 h-4 rounded-full border-2 border-pastel-darkPink"></div>
+                    <div class="bg-white p-3 rounded-2xl shadow-sm border border-pink-100">
+                        <span class="font-bold text-pink-500">12:00</span> 午餐：Pho 10 Ly Quoc Su 🍜
+                        <p class="text-xs text-gray-500 mt-1">米其林推薦河粉</p>
+                        <a href="https://www.google.com/maps/search/?api=1&query=Pho+10+Ly+Quoc+Su" target="_blank" class="text-xs bg-blue-100 text-blue-700 px-2 py-1 rounded mt-2 inline-block"><i class="fa-solid fa-map"></i> Map</a>
+                    </div>
+                </div>
+
+                <div class="relative">
+                    <div class="absolute -left-[27px] bg-pastel-pink w-4 h-4 rounded-full border-2 border-pastel-darkPink"></div>
+                    <div class="bg-white p-3 rounded-2xl shadow-sm border border-pink-100">
+                        <span class="font-bold text-pink-500">14:00</span> 火爐監獄博物館
+                        <p class="text-xs text-gray-500 mt-1">費用：$60 | 備註：需穿著過膝褲/裙，禁無袖</p>
+                        <a href="https://www.google.com/maps/search/?api=1&query=Hoa+Lo+Prison+Relic" target="_blank" class="text-xs bg-blue-100 text-blue-700 px-2 py-1 rounded mt-2 inline-block"><i class="fa-solid fa-map"></i> Map</a>
+                    </div>
+                </div>
+
+                <div class="relative">
+                    <div class="absolute -left-[27px] bg-pastel-pink w-4 h-4 rounded-full border-2 border-pastel-darkPink"></div>
+                    <div class="bg-white p-3 rounded-2xl shadow-sm border border-pink-100">
+                        <span class="font-bold text-pink-500">16:00</span> 聖若瑟主教座堂 ⛪
+                        <p class="text-xs text-gray-500 mt-1">入內需過膝褲/裙並脫帽</p>
+                        <a href="https://www.google.com/maps/search/?api=1&query=St.+Joseph+Cathedral" target="_blank" class="text-xs bg-blue-100 text-blue-700 px-2 py-1 rounded mt-2 inline-block"><i class="fa-solid fa-map"></i> Map</a>
+                    </div>
+                </div>
+
+                <div class="relative">
+                    <div class="absolute -left-[27px] bg-pastel-pink w-4 h-4 rounded-full border-2 border-pastel-darkPink"></div>
+                    <div class="bg-white p-3 rounded-2xl shadow-sm border border-pink-100">
+                        <span class="font-bold text-pink-500">17:00</span> 逛三十六古街 (Banh mi 推薦)
+                        <br>
+                        <a href="https://www.google.com/maps/search/?api=1&query=Khu+Phố+Cổ+Hà+Nội" target="_blank" class="text-xs bg-blue-100 text-blue-700 px-2 py-1 rounded mt-2 inline-block"><i class="fa-solid fa-map"></i> Map</a>
+                    </div>
+                </div>
+
+                <div class="relative">
+                    <div class="absolute -left-[27px] bg-pastel-pink w-4 h-4 rounded-full border-2 border-pastel-darkPink"></div>
+                    <div class="bg-white p-3 rounded-2xl shadow-sm border border-pink-100">
+                        <span class="font-bold text-pink-500">20:00</span> 昇龍水上木偶劇院 🎭
+                        <p class="text-xs text-gray-500 mt-1">Klook 標準 $205/豪華 $236/貴賓 $307</p>
+                        <a href="https://www.google.com/maps/search/?api=1&query=Nhà+Hát+Múa+Rối+Thăng+Long" target="_blank" class="text-xs bg-blue-100 text-blue-700 px-2 py-1 rounded mt-2 inline-block"><i class="fa-solid fa-map"></i> Map</a>
+                    </div>
+                </div>
+            </div>
+
+            <h3 class="bg-pastel-yellow inline-block px-4 py-1 rounded-full font-bold mb-4 border-2 border-yellow-300">📅 DAY 2：6/20 (六)</h3>
+            <div class="pl-4 border-l-4 border-pastel-darkPink space-y-4 mb-8">
+                
+                <div class="relative">
+                    <div class="absolute -left-[27px] bg-pastel-pink w-4 h-4 rounded-full border-2 border-pastel-darkPink"></div>
+                    <div class="bg-white p-3 rounded-2xl shadow-sm border border-pink-100">
+                        <span class="font-bold text-pink-500">09:00</span> 昇龍皇城
+                        <p class="text-xs text-gray-500 mt-1">避免短褲、無袖與過於休閒服裝</p>
+                        <a href="https://www.google.com/maps/search/?api=1&query=Hoàng+Thành+Thăng+Long" target="_blank" class="text-xs bg-blue-100 text-blue-700 px-2 py-1 rounded mt-2 inline-block"><i class="fa-solid fa-map"></i> Map</a>
+                    </div>
+                </div>
+
+                <div class="relative">
+                    <div class="absolute -left-[27px] bg-pastel-pink w-4 h-4 rounded-full border-2 border-pastel-darkPink"></div>
+                    <div class="bg-white p-3 rounded-2xl shadow-sm border border-pink-100">
+                        <span class="font-bold text-pink-500">11:30</span> 午餐：鱧魚餐廳 (Cha Ca Thang Long) 🐟
+                        <p class="text-xs text-gray-500 mt-1">傳統燴魚鍋搭配蒔蘿 (搭 Grab)</p>
+                        <a href="https://www.google.com/maps/search/?api=1&query=Cha+Ca+Thang+Long" target="_blank" class="text-xs bg-blue-100 text-blue-700 px-2 py-1 rounded mt-2 inline-block"><i class="fa-solid fa-map"></i> Map</a>
+                    </div>
+                </div>
+
+                <div class="relative">
+                    <div class="absolute -left-[27px] bg-pastel-pink w-4 h-4 rounded-full border-2 border-pastel-darkPink"></div>
+                    <div class="bg-white p-3 rounded-2xl shadow-sm border border-pink-100">
+                        <span class="font-bold text-pink-500">13:00</span> Star Kitchen Souvenir Gift Shop 採購 🛍️
+                        <br>
+                        <a href="https://www.google.com/maps/search/?api=1&query=Star+Kitchen+Souvenir+Gift+Shop" target="_blank" class="text-xs bg-blue-100 text-blue-700 px-2 py-1 rounded mt-2 inline-block"><i class="fa-solid fa-map"></i> Map</a>
+                    </div>
+                </div>
+
+                <div class="relative">
+                    <div class="absolute -left-[27px] bg-pastel-pink w-4 h-4 rounded-full border-2 border-pastel-darkPink"></div>
+                    <div class="bg-white p-3 rounded-2xl shadow-sm border border-pink-100">
+                        <span class="font-bold text-pink-500">14:00</span> Orient Spa & Nails 體驗 💆‍♀️
+                        <p class="text-xs text-gray-500 mt-1">費用：$699 或 $925</p>
+                        <a href="https://www.google.com/maps/search/?api=1&query=Orient+Spa+-+Hanoi+Old+Quarter" target="_blank" class="text-xs bg-blue-100 text-blue-700 px-2 py-1 rounded mt-2 inline-block"><i class="fa-solid fa-map"></i> Map</a>
+                    </div>
+                </div>
+
+                <div class="relative">
+                    <div class="absolute -left-[27px] bg-pastel-pink w-4 h-4 rounded-full border-2 border-pastel-darkPink"></div>
+                    <div class="bg-white p-3 rounded-2xl shadow-sm border border-pink-100">
+                        <span class="font-bold text-pink-500">16:30</span> 新/舊火車街 🚂
+                        <p class="text-xs text-gray-500 mt-1">週末班次多，注意警察</p>
+                    </div>
+                </div>
+
+                <div class="relative">
+                    <div class="absolute -left-[27px] bg-pastel-pink w-4 h-4 rounded-full border-2 border-pastel-darkPink"></div>
+                    <div class="bg-white p-3 rounded-2xl shadow-sm border border-pink-100">
+                        <span class="font-bold text-pink-500">19:00</span> 晚餐：La Badiane 🍽️
+                        <p class="text-xs text-gray-500 mt-1">法式餐廳，約 $2800</p>
+                        <a href="https://www.google.com/maps/search/?api=1&query=La+Badiane+Hanoi" target="_blank" class="text-xs bg-blue-100 text-blue-700 px-2 py-1 rounded mt-2 inline-block"><i class="fa-solid fa-map"></i> Map</a>
+                    </div>
+                </div>
+
+                <div class="relative">
+                    <div class="absolute -left-[27px] bg-pastel-pink w-4 h-4 rounded-full border-2 border-pastel-darkPink"></div>
+                    <div class="bg-white p-3 rounded-2xl shadow-sm border border-pink-100">
+                        <span class="font-bold text-pink-500">21:00</span> 附近酒吧小酌 🍸
+                    </div>
+                </div>
+            </div>
+
+            <h3 class="bg-pastel-yellow inline-block px-4 py-1 rounded-full font-bold mb-4 border-2 border-yellow-300">📅 DAY 3：6/21 (日)</h3>
+            <div class="pl-4 border-l-4 border-pastel-darkPink space-y-4 mb-8">
+                
+                <div class="relative">
+                    <div class="absolute -left-[27px] bg-pastel-pink w-4 h-4 rounded-full border-2 border-pastel-darkPink"></div>
+                    <div class="bg-white p-3 rounded-2xl shadow-sm border border-pink-100">
+                        <span class="font-bold text-pink-500">09:00</span> 文廟-國子監
+                        <p class="text-xs text-gray-500 mt-1">費用：$84 | 需過肩過膝</p>
+                        <a href="https://www.google.com/maps/search/?api=1&query=Văn+Miếu+–+Quốc+Tử+Giám" target="_blank" class="text-xs bg-blue-100 text-blue-700 px-2 py-1 rounded mt-2 inline-block"><i class="fa-solid fa-map"></i> Map</a>
+                    </div>
+                </div>
+
+                <div class="relative">
+                    <div class="absolute -left-[27px] bg-pastel-pink w-4 h-4 rounded-full border-2 border-pastel-darkPink"></div>
+                    <div class="bg-white p-3 rounded-2xl shadow-sm border border-pink-100">
+                        <span class="font-bold text-pink-500">11:00</span> 午餐：Pizza 4P’s Tràng Tiền 🍕
+                        <p class="text-xs text-gray-500 mt-1">知名披薩店，須訂位</p>
+                        <a href="https://www.google.com/maps/search/?api=1&query=Pizza+4P’s+Tràng+Tiền" target="_blank" class="text-xs bg-blue-100 text-blue-700 px-2 py-1 rounded mt-2 inline-block"><i class="fa-solid fa-map"></i> Map</a>
+                    </div>
+                </div>
+
+                <div class="relative">
+                    <div class="absolute -left-[27px] bg-pastel-pink w-4 h-4 rounded-full border-2 border-pastel-darkPink"></div>
+                    <div class="bg-white p-3 rounded-2xl shadow-sm border border-pink-100">
+                        <span class="font-bold text-pink-500">15:00</span> 返回住宿拿行李 (機場接送出發)
+                    </div>
+                </div>
+
+                <div class="relative">
+                    <div class="absolute -left-[27px] bg-red-400 w-4 h-4 rounded-full border-2 border-red-600 animate-pulse"></div>
+                    <div class="bg-red-50 p-3 rounded-2xl shadow-sm border border-red-200">
+                        <span class="font-bold text-red-600">17:50</span> 搭機 CI794 ✈️
+                        <p class="text-xs text-gray-500 mt-1">耗時：2 hr 55 min | 抵達：21:45 桃園機場</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <section id="guide" class="tab-content">
+            <h2 class="text-xl font-bold mb-4 text-center">📖 深度導覽報報</h2>
+            
+            <div class="bg-white rounded-3xl p-5 mb-4 shadow-cute border-2 border-pink-100">
+                <h3 class="font-bold text-lg text-pink-600 mb-2">🔥 火爐監獄 (Hoa Lo Prison)</h3>
+                <p class="text-sm text-gray-600 leading-relaxed">
+                    最初由法國殖民政府建立，用來關押越南政治犯，後來在越戰期間成為關押美國戰俘的地方，被美軍戲稱為「河內希爾頓」。這裡見證了越南爭取獨立的血淚史。
+                </p>
+                <p class="text-xs bg-pink-50 text-pink-700 p-2 mt-2 rounded-lg">💡 冷知識：展示品中有一座當年法軍使用的巨大斷頭台，讓人不寒而慄！</p>
+            </div>
+
+            <div class="bg-white rounded-3xl p-5 mb-4 shadow-cute border-2 border-pink-100">
+                <h3 class="font-bold text-lg text-pink-600 mb-2">⛪ 聖若瑟主教座堂</h3>
+                <p class="text-sm text-gray-600 leading-relaxed">
+                    河內最古老的教堂，建於 1886 年，風格仿造巴黎聖母院的哥德式建築。斑駁灰黑的外牆是歲月的痕跡，內部卻有著華麗的彩繪玻璃。
+                </p>
+            </div>
+
+            <div class="bg-white rounded-3xl p-5 mb-4 shadow-cute border-2 border-pink-100">
+                <h3 class="font-bold text-lg text-pink-600 mb-2">🎎 昇龍水上木偶劇院</h3>
+                <p class="text-sm text-gray-600 leading-relaxed">
+                    水上木偶戲是越南國寶級的傳統藝術，起源於紅河三角洲。表演者站在屏風後的水中，用竹竿和線操縱木偶，展現農村生活與神話故事。
+                </p>
+            </div>
+
+            <div class="bg-white rounded-3xl p-5 mb-4 shadow-cute border-2 border-pink-100">
+                <h3 class="font-bold text-lg text-pink-600 mb-2">🗺️ 老城區周邊地圖</h3>
+                <div class="w-full h-48 rounded-2xl overflow-hidden mt-2 border border-gray-200">
+                    <iframe width="100%" height="100%" frameborder="0" scrolling="no" marginheight="0" marginwidth="0" src="https://www.openstreetmap.org/export/embed.html?bbox=105.8427%2C21.0253%2C105.8557%2C21.0353&layer=mapnik"></iframe>
+                </div>
+            </div>
+        </section>
+
+        <section id="wallet" class="tab-content">
+            <div class="bg-pastel-yellow p-5 rounded-3xl shadow-cute mb-6 border-2 border-yellow-200">
+                <h3 class="font-bold mb-3"><i class="fa-solid fa-calculator"></i> 匯率計算機 (VND ➔ TWD)</h3>
+                <div class="flex items-center space-x-2">
+                    <input type="number" id="calcVnd" placeholder="輸入越南盾" class="w-full p-2 rounded-xl border-2 border-yellow-300 focus:outline-none focus:border-pink-400">
+                    <span class="font-bold text-gray-500">➔</span>
+                    <input type="text" id="calcTwd" placeholder="台幣" readonly class="w-full p-2 rounded-xl bg-gray-50 border-2 border-gray-200 text-gray-600">
+                </div>
+                <p class="text-xs text-gray-500 mt-2 text-right">匯率參考：1 VND ≈ 0.0012 TWD</p>
+            </div>
+
+            <div class="bg-pastel-blue p-5 rounded-3xl shadow-cute mb-6 border-2 border-blue-200">
+                <h3 class="font-bold mb-3"><i class="fa-solid fa-pen-to-square"></i> 記一筆花費</h3>
+                <input type="text" id="expenseItem" placeholder="買了什麼呢？ (品項)" class="w-full p-2 mb-3 rounded-xl border-2 border-blue-300">
+                <input type="number" id="expenseVnd" placeholder="金額 (越南盾)" class="w-full p-2 mb-3 rounded-xl border-2 border-blue-300">
+                
+                <label class="block w-full text-center bg-white border-2 border-dashed border-blue-400 text-blue-500 p-3 rounded-xl cursor-pointer hover:bg-blue-50 transition">
+                    <i class="fa-solid fa-camera"></i> 拍收據 / 上傳照片
+                    <input type="file" id="expenseImg" accept="image/*" class="hidden">
+                </label>
+                <div id="imgPreview" class="hidden mt-2 text-center text-xs text-green-600 font-bold">照片已讀取！</div>
+
+                <button onclick="addExpense()" class="w-full mt-3 bg-pink-400 text-white font-bold py-2 rounded-xl shadow-md hover:bg-pink-500 transition">新增紀錄</button>
+            </div>
+
+            <div>
+                <h3 class="font-bold mb-3"><i class="fa-solid fa-receipt"></i> 歷史紀錄</h3>
+                <div id="expenseList" class="space-y-3">
+                    </div>
+            </div>
+        </section>
+
+        <section id="lists" class="tab-content">
+            <div class="bg-pastel-green p-5 rounded-3xl shadow-cute mb-6 border-2 border-green-200">
+                <h3 class="font-bold mb-3 text-green-800"><i class="fa-solid fa-clipboard-check"></i> 行前準備 CheckList</h3>
+                <div id="checklistContainer" class="space-y-2">
+                    </div>
+            </div>
+
+            <div class="bg-pastel-pink p-5 rounded-3xl shadow-cute border-2 border-pink-200">
+                <h3 class="font-bold mb-3 text-pink-800"><i class="fa-solid fa-note-sticky"></i> 個人備忘錄</h3>
+                <textarea id="memoInput" rows="4" placeholder="在這裡輸入筆記或網址..." class="w-full p-3 rounded-xl border-2 border-pink-300 focus:outline-none mb-2"></textarea>
+                <button onclick="saveMemo()" class="w-full bg-pink-400 text-white font-bold py-2 rounded-xl shadow-md">儲存備忘錄</button>
+                
+                <div class="mt-4 pt-4 border-t border-pink-300">
+                    <h4 class="text-sm font-bold text-gray-500 mb-2">預覽 (網址會自動變按鈕)：</h4>
+                    <div id="memoDisplay" class="bg-white p-4 rounded-xl text-sm whitespace-pre-wrap min-h-[50px] border border-gray-100 shadow-inner"></div>
+                </div>
+            </div>
+        </section>
+
+        <section id="info" class="tab-content">
+            <div class="grid grid-cols-2 gap-4 mb-6">
+                <a href="https://weather.com/zh-TW/weather/tenday/l/Hanoi+Vietnam" target="_blank" class="bg-blue-100 p-4 rounded-3xl text-center shadow-sm border-2 border-blue-200 block">
+                    <i class="fa-solid fa-cloud-sun text-3xl text-blue-400 mb-2"></i>
+                    <p class="font-bold text-blue-800">河內天氣</p>
+                </a>
+                <a href="https://klook.com" target="_blank" class="bg-orange-100 p-4 rounded-3xl text-center shadow-sm border-2 border-orange-200 block">
+                    <i class="fa-solid fa-ticket text-3xl text-orange-400 mb-2"></i>
+                    <p class="font-bold text-orange-800">Klook 票券</p>
+                </a>
+            </div>
+
+            <div class="bg-red-50 p-5 rounded-3xl shadow-cute mb-6 border-2 border-red-200">
+                <h3 class="font-bold mb-3 text-red-700"><i class="fa-solid fa-truck-medical"></i> 緊急聯絡資訊</h3>
+                <ul class="text-sm space-y-2 text-gray-700">
+                    <li>🚨 警察局：<strong>113</strong></li>
+                    <li>🚒 消防局：<strong>114</strong></li>
+                    <li>🚑 救護車：<strong>115</strong></li>
+                    <li class="pt-2 border-t border-red-200">🇹🇼 駐越南台北經濟文化辦事處<br>急難救助電話：<strong>+84-913-219-986</strong></li>
+                </ul>
+            </div>
+
+            <div class="bg-white p-5 rounded-3xl shadow-cute border-2 border-gray-200">
+                <h3 class="font-bold mb-3 text-gray-700"><i class="fa-solid fa-triangle-exclamation"></i> 旅遊注意事項</h3>
+                <ul class="text-sm space-y-2 text-gray-600 list-disc pl-5">
+                    <li>參觀廟宇、陵墓、政府機關等（如火爐監獄、聖若瑟主教座堂、文廟），<strong>嚴禁穿著無袖上衣、短褲或短裙</strong>（長度必須過膝）。</li>
+                    <li>自來水不可生飲，請購買瓶裝水。</li>
+                    <li>路邊攤衛生條件不一，腸胃敏感者請備妥常備藥。</li>
+                    <li>過馬路請保持均速前進，不要突然停下或奔跑，機車會自動閃避。</li>
+                    <li>搭乘計程車建議使用 Grab APP，避免被隨意喊價。</li>
+                </ul>
+            </div>
+        </section>
+
+        <section id="backup" class="tab-content">
+            <h2 class="text-xl font-bold mb-4 text-center">🗺️ 備選景點地圖</h2>
+            
+            <div class="bg-white rounded-3xl p-4 mb-6 shadow-cute border-2 border-pink-100 relative">
+                <div id="backupMap" class="w-full h-64 rounded-2xl z-10 border border-gray-200"></div>
+                <p id="mapProgress" class="text-xs text-center text-gray-500 mt-3 font-bold">點擊地圖上的標記可開啟 Google Maps</p>
+            </div>
+
+            <h3 class="font-bold mb-3 text-pink-700"><i class="fa-solid fa-star"></i> 備選景點清單</h3>
+            <div id="backupList" class="space-y-3">
+                </div>
+        </section>
+
+    </main>
+
+    <nav class="fixed bottom-0 w-full bg-white border-t-2 border-pink-100 flex justify-around p-3 pb-safe shadow-[0_-4px_6px_-1px_rgba(0,0,0,0.05)] z-50 overflow-x-auto">
+        <button class="nav-item active flex flex-col items-center min-w-[50px]" onclick="switchTab('plan', this)">
+            <i class="fa-solid fa-calendar-days text-xl mb-1"></i>
+            <span class="text-[10px]">行程</span>
+        </button>
+        <button class="nav-item flex flex-col items-center text-gray-400 min-w-[50px]" onclick="switchTab('guide', this)">
+            <i class="fa-solid fa-book-open text-xl mb-1"></i>
+            <span class="text-[10px]">導覽</span>
+        </button>
+        <button class="nav-item flex flex-col items-center text-gray-400 min-w-[50px]" onclick="switchTab('wallet', this)">
+            <i class="fa-solid fa-wallet text-xl mb-1"></i>
+            <span class="text-[10px]">記帳</span>
+        </button>
+        <button class="nav-item flex flex-col items-center text-gray-400 min-w-[50px]" onclick="switchTab('lists', this)">
+            <i class="fa-solid fa-list-check text-xl mb-1"></i>
+            <span class="text-[10px]">清單</span>
+        </button>
+        <button class="nav-item flex flex-col items-center text-gray-400 min-w-[50px]" onclick="switchTab('info', this)">
+            <i class="fa-solid fa-circle-info text-xl mb-1"></i>
+            <span class="text-[10px]">資訊</span>
+        </button>
+        <button class="nav-item flex flex-col items-center text-gray-400 min-w-[50px]" onclick="switchTab('backup', this); initBackupMap();">
+            <i class="fa-solid fa-map-location-dot text-xl mb-1"></i>
+            <span class="text-[10px]">備選</span>
+        </button>
+    </nav>
+
+    <script>
+        // --- Tab 切換 ---
+        function switchTab(tabId, element) {
+            document.querySelectorAll('.tab-content').forEach(el => el.classList.remove('active'));
+            document.getElementById(tabId).classList.add('active');
+            
+            document.querySelectorAll('.nav-item').forEach(el => {
+                el.classList.remove('active');
+                el.classList.add('text-gray-400');
+            });
+            element.classList.add('active');
+            element.classList.remove('text-gray-400');
+
+            // 如果切換到地圖分頁，需重新觸發地圖大小校正，避免顯示不完整
+            if (tabId === 'backup' && window.backupMap) {
+                setTimeout(() => window.backupMap.invalidateSize(), 100);
+            }
+        }
+
+        // --- 匯率計算 ---
+        const RATE = 0.0012;
+        document.getElementById('calcVnd').addEventListener('input', function(e) {
+            const vnd = parseFloat(e.target.value);
+            if (!isNaN(vnd)) {
+                document.getElementById('calcTwd').value = '約 NT$ ' + Math.round(vnd * RATE);
+            } else {
+                document.getElementById('calcTwd').value = '';
+            }
+        });
+
+        // --- 記帳與圖片壓縮 (Canvas) ---
+        let currentImageBase64 = null;
+        const imgInput = document.getElementById('expenseImg');
+        const imgPreview = document.getElementById('imgPreview');
+
+        imgInput.addEventListener('change', function(e) {
+            const file = e.target.files[0];
+            if (!file) return;
+            
+            const reader = new FileReader();
+            reader.readAsDataURL(file);
+            reader.onload = function(event) {
+                const img = new Image();
+                img.src = event.target.result;
+                img.onload = function() {
+                    const canvas = document.createElement('canvas');
+                    const MAX_WIDTH = 300; // 壓縮寬度避免爆 LocalStorage
+                    const scaleSize = MAX_WIDTH / img.width;
+                    canvas.width = MAX_WIDTH;
+                    canvas.height = img.height * scaleSize;
+                    
+                    const ctx = canvas.getContext('2d');
+                    ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+                    
+                    currentImageBase64 = canvas.toDataURL('image/jpeg', 0.6); // 降低品質壓縮
+                    imgPreview.classList.remove('hidden');
+                }
+            }
+        });
+
+        function addExpense() {
+            const item = document.getElementById('expenseItem').value;
+            const vnd = document.getElementById('expenseVnd').value;
+            
+            if (!item || !vnd) return alert("請輸入完整資訊！");
+
+            const expenses = JSON.parse(localStorage.getItem('hanoi_expenses')) || [];
+            expenses.push({
+                id: Date.now(),
+                item: item,
+                vnd: vnd,
+                twd: Math.round(vnd * RATE),
+                img: currentImageBase64,
+                date: new Date().toLocaleDateString()
+            });
+
+            try {
+                localStorage.setItem('hanoi_expenses', JSON.stringify(expenses));
+                document.getElementById('expenseItem').value = '';
+                document.getElementById('expenseVnd').value = '';
+                imgInput.value = '';
+                currentImageBase64 = null;
+                imgPreview.classList.add('hidden');
+                renderExpenses();
+            } catch (e) {
+                alert("儲存失敗！可能是因為照片太多導致容量爆滿，請刪除一些紀錄。");
+            }
+        }
+
+        function deleteExpense(id) {
+            let expenses = JSON.parse(localStorage.getItem('hanoi_expenses')) || [];
+            expenses = expenses.filter(e => e.id !== id);
+            localStorage.setItem('hanoi_expenses', JSON.stringify(expenses));
+            renderExpenses();
+        }
+
+        function renderExpenses() {
+            const expenses = JSON.parse(localStorage.getItem('hanoi_expenses')) || [];
+            const list = document.getElementById('expenseList');
+            list.innerHTML = '';
+
+            if (expenses.length === 0) {
+                list.innerHTML = '<p class="text-sm text-gray-400 text-center py-4">目前還沒有花費紀錄喔！</p>';
+                return;
+            }
+
+            expenses.reverse().forEach(e => {
+                const html = `
+                    <div class="bg-white p-3 rounded-2xl shadow-sm border border-gray-100 flex items-center justify-between">
+                        <div class="flex items-center gap-3">
+                            ${e.img ? `<img src="${e.img}" class="w-12 h-12 object-cover rounded-lg border border-gray-200">` : `<div class="w-12 h-12 bg-gray-100 rounded-lg flex items-center justify-center text-gray-300"><i class="fa-solid fa-image"></i></div>`}
+                            <div>
+                                <h4 class="font-bold text-gray-700 text-sm">${e.item}</h4>
+                                <p class="text-xs text-gray-500">${e.vnd} VND <span class="text-pink-500 font-bold">(NT$ ${e.twd})</span></p>
+                            </div>
+                        </div>
+                        <button onclick="deleteExpense(${e.id})" class="text-red-300 hover:text-red-500 p-2"><i class="fa-solid fa-trash"></i></button>
+                    </div>
+                `;
+                list.innerHTML += html;
+            });
+        }
+
+        // --- Checklist ---
+        const defaultChecklist = [
+            "護照與簽證文件",
+            "行動電源與充電線",
+            "輕便雨具",
+            "防曬乳與防蚊液",
+            "信用卡與現金",
+            "一套有袖上衣與過膝長褲/長裙"
+        ];
+
+        function renderChecklist() {
+            let savedList = JSON.parse(localStorage.getItem('hanoi_checklist'));
+            if (!savedList || savedList.length === 0) {
+                savedList = defaultChecklist.map(text => ({ text: text, checked: false }));
+            }
+
+            const container = document.getElementById('checklistContainer');
+            container.innerHTML = '';
+            
+            savedList.forEach((item, index) => {
+                const checkedStr = item.checked ? 'checked' : '';
+                const lineThrough = item.checked ? 'line-through text-gray-400' : 'text-gray-700';
+                
+                container.innerHTML += `
+                    <label class="flex items-center gap-3 bg-white p-3 rounded-xl border border-green-100 shadow-sm cursor-pointer">
+                        <input type="checkbox" onchange="toggleCheck(${index})" class="w-5 h-5 accent-green-500 rounded" ${checkedStr}>
+                        <span class="text-sm font-medium ${lineThrough}">${item.text}</span>
+                    </label>
+                `;
+            });
+            localStorage.setItem('hanoi_checklist', JSON.stringify(savedList));
+        }
+
+        function toggleCheck(index) {
+            let list = JSON.parse(localStorage.getItem('hanoi_checklist'));
+            list[index].checked = !list[index].checked;
+            localStorage.setItem('hanoi_checklist', JSON.stringify(list));
+            renderChecklist();
+        }
+
+        // --- Memo 備忘錄 ---
+        function saveMemo() {
+            const text = document.getElementById('memoInput').value;
+            localStorage.setItem('hanoi_memo', text);
+            renderMemo();
+        }
+
+        function renderMemo() {
+            const text = localStorage.getItem('hanoi_memo') || '';
+            document.getElementById('memoInput').value = text;
+            
+            // 將網址轉換為可點擊的按鈕
+            const urlRegex = /(https?:\/\/[^\s]+)/g;
+            const formattedText = text.replace(urlRegex, function(url) {
+                return `<a href="${url}" target="_blank" class="inline-block mt-1 mb-1 bg-pink-100 text-pink-700 px-3 py-1 rounded-full text-xs font-bold border border-pink-200 shadow-sm hover:bg-pink-200 transition"><i class="fa-solid fa-link"></i> 點擊開啟連結</a>`;
+            });
+            
+            document.getElementById('memoDisplay').innerHTML = formattedText || '<span class="text-gray-400">目前沒有備忘錄。</span>';
+        }
+
+        // --- 備選景點與動態地圖 ---
+        const backupPlaces = [
+            {"name": "還劍湖 步行街", "address": "Hàng Trống, Hoàn Kiếm, Hà Nội", "notes": "建議停留時間：1-2小時"},
+            {"name": "下龍灣", "address": "Vịnh Hạ Long, Quảng Ninh", "notes": "DAY2 下龍灣or河內市區；建議停留時間：1-2天"},
+            {"name": "UNIQLO Hoan Kiem", "address": "Bà Triệu, Hoàn Kiếm, Hà Nội", "notes": "好像很厲害；營業時間：10:00-22:00；建議停留時間：1-2小時"},
+            {"name": "Công ty vàng bạc Quốc Trinh", "address": "27 Hà Trung, Hàng Bông, Hoàn Kiếm, Hà Nội", "notes": "換錢所；營業時間：8:00-18:00；建議停留時間：0.5小時"},
+            {"name": "Tung's Kitchen", "address": "2 P. Hàng Bông, Hàng Gai, Hoàn Kiếm, Hà Nội", "notes": "越南蛋餅；營業時間：10:00-22:30；建議停留時間：1-1.5小時"},
+            {"name": "Bánh mì Mama", "address": "54 P. Lý Quốc Sư, Hàng Trống, Hoàn Kiếm, Hà Nội", "notes": "法國麵包；營業時間：8:00-19:00；建議停留時間：0.5小時"},
+            {"name": "Chùa Trấn Quốc (鎮國寺)", "address": "Thanh Niên, Yên Phụ, Tây Hồ, Hà Nội", "notes": "鎮國寺；營業時間：7:00-17:00；建議停留時間：1小時"},
+            {"name": "Grand World Hưng Yên", "address": "Nghĩa Trụ, Văn Giang, Hưng Yên", "notes": "河內威尼斯；建議停留時間：3-4小時"},
+            {"name": "東軒市場", "address": "Đồng Xuân, Hoàn Kiếm, Hà Nội", "notes": "傳統市場；營業時間：6:00-18:00；建議停留時間：1-2小時"},
+            {"name": "Bún Bò Nam Bộ Bách Phương", "address": "67 Hàng Điếu, Cửa Đông, Hoàn Kiếm, Hà Nội", "notes": "烤肉米線；營業時間：7:30-22:00；建議停留時間：1小時"},
+            {"name": "The Haflington", "address": "94 P. Hàng Mã, Hàng Bồ, Hoàn Kiếm, Hà Nội", "notes": "火車站附近的歐式酒吧；營業時間：15:00-1:00；建議停留時間：1.5-2小時"},
+            {"name": "Diamond Sky Bar", "address": "32 P. Lò Sũ, Lý Thái Tổ, Hoàn Kiếm, Hà Nội", "notes": "空中酒吧；營業時間：16:00-0:00；建議停留時間：1.5-2小時"},
+            {"name": "The Old Well Tiki Bar", "address": "Hoàn Kiếm, Hà Nội", "notes": "住宿附近酒吧；營業時間：16:00-0:00；建議停留時間：1.5-2小時"},
+            {"name": "All Day Coffee", "address": "37 Quang Trung, Trần Hưng Đạo, Hoàn Kiếm, Hà Nội", "notes": "蛋咖啡天堂；營業時間：7:00-23:00；建議停留時間：1-1.5小時"},
+            {"name": "Ta Hien Beer Street (塔興啤酒街)", "address": "Tạ Hiện, Hàng Buồm, Hoàn Kiếm, Hà Nội", "notes": "塔興啤酒街；營業時間：19:00-23:00；建議停留時間：2-3小時"},
+            {"name": "西湖", "address": "Tây Hồ, Hà Nội", "notes": "建議停留時間：1-2小時"},
+            {"name": "Kem Caramen Dương Hoa", "address": "29 Hàng Than, Nguyễn Trung Trực, Ba Đình, Hà Nội", "notes": "$9，焦糖布丁；營業時間：8:00-22:00；建議停留時間：0.5-1小時"},
+            {"name": "Bun Cha Dac Kim", "address": "1 Hàng Mành, Hàng Gai, Hoàn Kiếm, Hà Nội", "notes": "米其林推薦烤肉米線；營業時間：9:00-21:00；建議停留時間：1小時"},
+            {"name": "Trang Tien Ice cream", "address": "35 Tràng Tiền, Hoàn Kiếm, Hà Nội", "notes": "冰淇淋；營業時間：7:30-23:00；建議停留時間：0.5小時"},
+            {"name": "Banh mi 17", "address": "17 Lý Quốc Sư, Hàng Trống, Hoàn Kiếm, Hà Nội", "notes": "位於老城區，外國人很喜歡的法國麵包；營業時間：10:30–04:00；建議停留時間：0.5小時"},
+            {"name": "Bánh xèo, Nem cuốn", "address": "Hoàn Kiếm, Hà Nội", "notes": "20K，超酥脆煎餅；營業時間：14:00–19:00；建議停留時間：1小時"},
+            {"name": "Tofu 39", "address": "39 P. Lý Quốc Sư, Hàng Trống, Hoàn Kiếm, Hà Nội", "notes": "豆花；營業時間：13:00–23:00；建議停留時間：0.5小時"},
+            {"name": "Quán thịt nướng khói", "address": "Hà Nội", "notes": "烤肉麵包、烤肉串；營業時間：14:00–21:00；建議停留時間：1小時"},
+            {"name": "Cong Cafe – Nha Tho", "address": "27 P. Nhà Thờ, Hàng Trống, Hoàn Kiếm, Hà Nội", "notes": "59K，推椰奶咖啡；營業時間：07:30–23:30；建議停留時間：1-1.5小時"},
+            {"name": "Cafe Giảng", "address": "39 Nguyễn Hữu Huân, Lý Thái Tổ, Hoàn Kiếm, Hà Nội", "notes": "評論很多的蛋咖啡；營業時間：07:00–22:30；建議停留時間：1小時"},
+            {"name": "ILY Beauty Spa 23 Hàng Mắm", "address": "23 Hàng Mắm, Lý Thái Tổ, Hoàn Kiếm, Hà Nội", "notes": "洗頭跟按摩，預約電話+84 855071984；營業時間：09:00–22:00；建議停留時間：1.5-2小時"},
+            {"name": "Sen Spa", "address": "38 Hàng Hành, Hàng Trống, Hoàn Kiếm, Hà Nội", "notes": "空間明亮網路推，預約電話+84 965381600；營業時間：10:00–22:00；建議停留時間：1.5-2小時"},
+            {"name": "Sen Việt Foot Massage", "address": "Hà Nội", "notes": "腳底按摩；營業時間：10:00–00:00；建議停留時間：1-1.5小時"},
+            {"name": "HANOI OLD QUARTER SPA", "address": "71 Hàng Trống, Hoàn Kiếm, Hà Nội", "notes": "按摩；營業時間：10:00–22:00；建議停留時間：1.5-2小時"},
+            {"name": "Hair Salon Vân Nguyễn", "address": "Hà Nội", "notes": "洗髮+臉部保養；營業時間：09:00–20:30；建議停留時間：1-1.5小時"},
+            {"name": "Omamori Spa Old Quarter", "address": "100 Khâm Thiên, Đống Đa, Hà Nội", "notes": "視障按摩便宜舒服；營業時間：09:00–23:00；建議停留時間：1.5-2小時"}
+        ];
+
+        function renderBackupList() {
+            const list = document.getElementById('backupList');
+            backupPlaces.forEach(place => {
+                const query = encodeURIComponent(place.name + " " + (place.address || ""));
+                const gmapUrl = `https://www.google.com/maps/search/?api=1&query=${query}`;
+                list.innerHTML += `
+                    <div class="bg-white p-4 rounded-2xl shadow-sm border border-gray-100 relative overflow-hidden">
+                        <div class="absolute left-0 top-0 bottom-0 w-1.5 bg-pink-300"></div>
+                        <h4 class="font-bold text-gray-700 mb-1">${place.name}</h4>
+                        <p class="text-xs text-gray-500 mb-2"><i class="fa-solid fa-location-dot"></i> ${place.address || 'Hà Nội'}</p>
+                        ${place.notes ? `<p class="text-xs bg-pink-50 text-pink-700 p-2 rounded mb-2">${place.notes}</p>` : ''}
+                        <a href="${gmapUrl}" target="_blank" class="inline-block mt-1 bg-blue-50 text-blue-600 px-3 py-1 rounded-full text-xs font-bold border border-blue-200 shadow-sm hover:bg-blue-100 transition"><i class="fa-solid fa-map"></i> 開啟 Google 地圖</a>
+                    </div>
+                `;
+            });
+        }
+
+        async function initBackupMap() {
+            if (window.backupMapInitialized) {
+                if (window.backupMap) { setTimeout(() => window.backupMap.invalidateSize(), 100); }
+                return;
+            }
+            window.backupMapInitialized = true;
+            
+            // 初始化地圖 (預設在河內老城區中心)
+            window.backupMap = L.map('backupMap').setView([21.0285, 105.8542], 14);
+            L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+                attribution: '© OpenStreetMap',
+                maxZoom: 19
+            }).addTo(window.backupMap);
+            
+            setTimeout(() => window.backupMap.invalidateSize(), 100);
+
+            const progressText = document.getElementById('mapProgress');
+            let cachedCoords = JSON.parse(localStorage.getItem('hanoi_backup_coords')) || {};
+            
+            // 背景依序解析景點座標 (加上延遲避免被 API 阻擋，解析過的會存進 LocalStorage)
+            for (let i = 0; i < backupPlaces.length; i++) {
+                const place = backupPlaces[i];
+                let lat, lon;
+                const cacheKey = place.name;
+                
+                if (cachedCoords[cacheKey] && cachedCoords[cacheKey].lat) {
+                    lat = cachedCoords[cacheKey].lat;
+                    lon = cachedCoords[cacheKey].lon;
+                } else {
+                    progressText.innerText = `正在載入地標座標 (${i+1}/${backupPlaces.length})...`;
+                    try {
+                        await new Promise(r => setTimeout(r, 1200));
+                        const searchStr = place.address && place.address.includes('Hà Nội') ? place.address : place.name + " Hà Nội";
+                        const res = await fetch(`https://nominatim.openstreetmap.org/search?q=${encodeURIComponent(searchStr)}&format=json&limit=1`);
+                        const data = await res.json();
+                        if (data && data.length > 0) {
+                            lat = data[0].lat;
+                            lon = data[0].lon;
+                            cachedCoords[cacheKey] = {lat, lon};
+                            localStorage.setItem('hanoi_backup_coords', JSON.stringify(cachedCoords));
+                        } else {
+                            // 找不到座標則存 null 避免重複搜尋拖慢效能
+                            cachedCoords[cacheKey] = {lat: null, lon: null};
+                            localStorage.setItem('hanoi_backup_coords', JSON.stringify(cachedCoords));
+                        }
+                    } catch (e) { console.warn(e); }
+                }
+                
+                if (lat && lon) {
+                    const marker = L.marker([lat, lon]).addTo(window.backupMap);
+                    const gmapUrl = `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(place.name + " " + (place.address || ""))}`;
+                    marker.bindPopup(`<b class="text-sm">${place.name}</b><br><a href="${gmapUrl}" target="_blank" class="inline-block mt-1 text-blue-500 underline text-xs">開啟 Google Maps</a>`);
+                }
+            }
+            progressText.innerText = '✅ 地標座標載入完成！點擊地圖標記可查看';
+        }
+
+        // --- 載入初始資料 ---
+        window.onload = function() {
+            renderExpenses();
+            renderChecklist();
+            renderMemo();
+            renderBackupList();
+        };
+    </script>
+</body>
+</html>
